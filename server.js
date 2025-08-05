@@ -17,7 +17,14 @@ const allowedOrigins = [
 
 
 app.use(cors({
-  origin: process.env.FRONTEND_DOMAIN,
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl/Postman)
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 app.use(bodyParser.json());
